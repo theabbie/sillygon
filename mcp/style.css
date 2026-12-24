@@ -1,0 +1,312 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #202020;
+  --muted: #737373;
+  --line: #e4e4e4;
+  --panel: #f7f7f7;
+  font:
+    13px/1.5 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 12px;
+}
+main {
+  max-width: 1600px;
+  margin: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0 15px;
+}
+header strong {
+  font-size: 15px;
+  font-weight: 600;
+  display: block;
+}
+#subtitle {
+  font-size: 11px;
+  color: var(--muted);
+}
+nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+button {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--panel);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+:focus-visible {
+  outline: 2px solid #888;
+  outline-offset: 3px;
+}
+.viewport {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel);
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 68vh, 850px);
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+#preview {
+  width: 100%;
+  height: clamp(300px, 68vh, 850px);
+  object-fit: contain;
+}
+.hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.statusbar b {
+  font-weight: 400;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 10px 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+summary {
+  cursor: pointer;
+  width: fit-content;
+}
+pre {
+  overflow: auto;
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 6px;
+  font:
+    11px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--fg);
+}
+#dimensions {
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.error #status {
+  color: #bf4141;
+}
+:root[data-theme='dark'] {
+  --bg: #202020;
+  --fg: #ececec;
+  --muted: #aaa;
+  --line: #3b3b3b;
+  --panel: #282828;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #202020;
+    --fg: #ececec;
+    --muted: #aaa;
+    --line: #3b3b3b;
+    --panel: #282828;
+  }
+}
+@media (max-width: 500px) {
+  body {
+    padding: 8px;
+  }
+  header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  header strong {
+    font-size: 13px;
+  }
+  nav {
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  button {
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+  .statusbar {
+    flex-direction: column;
+    gap: 4px;
+  }
+  canvas,
+  #preview {
+    height: 400px;
+  }
+}
+
+nav {
+  align-items: center;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+}
+button svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+.icon-button {
+  width: 32px;
+  padding: 7px;
+}
+.download-group {
+  display: inline-flex;
+  align-items: stretch;
+  margin-left: 4px;
+}
+.download-group button {
+  border-radius: 0;
+}
+.download-group button + button {
+  margin-left: -1px;
+}
+.download-group button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.download-group button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.download-group button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 500px) {
+  header {
+    flex-wrap: wrap;
+  }
+  nav {
+    margin-left: auto;
+  }
+  .download-group {
+    margin-left: 2px;
+  }
+}
+.policy-links {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.policy-links a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+#model-edit {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+#model-edit label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+}
+#model-edit input,
+#model-edit textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--fg);
+  font: 12px/1.6 system-ui;
+  min-width: 0;
+}
+#model-edit textarea {
+  resize: vertical;
+}
+#model-edit #source,
+#model-edit #edit-colors {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+#apply-edits {
+  justify-self: end;
+}
+.edit-fields {
+  display: grid;
+  gap: 10px;
+}
+#edit-color-pickers {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+#edit-color-pickers label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#edit-color-pickers input {
+  width: 38px;
+  height: 30px;
+  padding: 2px;
+}

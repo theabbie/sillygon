@@ -1,0 +1,46 @@
+{
+  "name": "sillygon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "seed": "node scripts/seed.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "package:plugin": "python3 scripts/package-plugin.py"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.89.0",
+    "sculta-3d": "0.4.6",
+    "zod": "^4.6.7"
+  },
+  "description": "Browser-based 3D modeling, a ChatGPT MCP app, and a public model marketplace.",
+  "license": "GPL-3.0-or-later",
+  "author": "Abhishek Choudhary <abhishek7gg7@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theabbie/sillygon.git"
+  },
+  "homepage": "https://sillygon.web.app",
+  "bugs": {
+    "url": "https://github.com/theabbie/sillygon/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "mcp",
+    "chatgpt",
+    "3d",
+    "webassembly",
+    "cad",
+    "cloudflare-workers"
+  ],
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

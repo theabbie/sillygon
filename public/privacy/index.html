@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sillygon Privacy Policy</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/policy.css" />
+    <script defer src="/policy.js"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="/">Models</a><a href="/about/">About</a><a href="/support/">Support</a
+      ><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/releases/">Releases</a>
+    </nav>
+    <main>
+      <h1>Sillygon Privacy Policy</h1>
+      <p>
+        Effective December 11, 2026. Sillygon is operated by Abhishek Choudhary. Privacy contact:
+        <a href="mailto:abhishek7gg7@gmail.com">abhishek7gg7@gmail.com</a>.
+      </p>
+      <h2>Model code and metadata</h2>
+      <p>
+        The MCP service receives the code, model title, project identifier, revision, and camera
+        settings supplied in tool calls. It returns these for browser rendering. Sillygon does not
+        save MCP viewer sessions or chat transcripts in a model database. Runtime processing is
+        temporary; this does not change the retention policies of ChatGPT or infrastructure
+        providers.
+      </p>
+      <p>
+        When you deliberately publish, Sillygon stores and publicly serves your model code, title,
+        description, tags, color definitions, creation timestamp, identifier, and license in
+        Cloudflare KV. Do not publish confidential information. Published entries are retained until
+        removed following an approved request or moderation decision. The public API requires no
+        login.
+      </p>
+      <h2>Browser storage</h2>
+      <p>
+        The website saves your editor code and metadata in local storage until you clear them or
+        clear site data. Viewer camera state and duplicate-message guards use session storage;
+        ChatGPT may also retain widget state. Encoded model links contain model data in the URL
+        fragment, which is not sent in the HTTP request. Anyone receiving the link can read it. The
+        marketplace clears the fragment after opening it; the browser may still retain links in
+        history or synced data.
+      </p>
+      <button id="clear-drafts">Clear Sillygon drafts and viewer state</button>
+      <p id="clear-result" role="status"></p>
+      <h2>ChatGPT communication</h2>
+      <p>
+        The embedded viewer can send model state and generation errors back to ChatGPT and request a
+        correction automatically. When visual inspection is requested, it captures the model canvas
+        and sends that image with a short message. It does not capture unrelated tabs or the whole
+        screen. ChatGPT processes these messages under OpenAI's privacy settings and policies.
+      </p>
+      <h2>Infrastructure and reCAPTCHA</h2>
+      <p>
+        Firebase Hosting delivers the website; Cloudflare delivers the API, MCP service, and public
+        model storage. They may process IP addresses, request metadata, and operational/security
+        logs under their own policies. Sillygon does not add advertising or analytics trackers, and
+        its application logs do not intentionally record model source, CAPTCHA tokens, or chat
+        messages.
+      </p>
+      <p>
+        Opening the publishing form loads Google reCAPTCHA, which processes device and interaction
+        information to prevent abuse. The server submits the CAPTCHA response to Google to verify
+        it. Sillygon does not store CAPTCHA response tokens.
+        <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and
+        <a href="https://policies.google.com/terms">Terms</a> apply. Infrastructure processing may
+        occur internationally.
+      </p>
+      <h2>Requests and retention</h2>
+      <p>
+        Contact <a href="mailto:abhishek7gg7@gmail.com">abhishek7gg7@gmail.com</a> to request
+        access, correction, or removal of public model data or support correspondence. Include a
+        model link or ID; identity or ownership evidence may be needed. Support mail is used to
+        address the request and retained as needed for follow-up, abuse prevention, or legal
+        obligations. We do not promise deletion of records controlled by Google, Cloudflare, OpenAI,
+        your browser, or other users.
+      </p>
+      <p>
+        We do not sell personal information. Changes to these practices will be reflected on this
+        page with an updated effective date.
+      </p>
+    </main>
+    <footer>Sillygon · Abhishek Choudhary</footer>
+  </body>
+</html>

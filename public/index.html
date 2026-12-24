@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sillygon</title>
+    <meta
+      name="description"
+      content="Browse, customize, and download 3D models. Explore models in your browser and export GLB, STL, or OBJ."
+    />
+    <meta property="og:title" content="Sillygon" />
+    <meta property="og:description" content="Browse, customize, and download 3D models." />
+    <meta property="og:url" content="https://sillygon.web.app/" />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://sillygon.web.app/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/vendor/filament/filament.js"></script>
+    <script type="module" src="/app.js"></script>
+    <meta property="og:image" content="https://sillygon.web.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="3024" />
+    <meta property="og:image:height" content="1654" />
+    <meta
+      property="og:image:alt"
+      content="Sillygon showing a customizable 3D cat model with color controls and model downloads."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sillygon" />
+    <meta
+      name="twitter:description"
+      content="Browse, customize, and download 3D models in your browser."
+    />
+    <meta name="twitter:image" content="https://sillygon.web.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Sillygon showing a customizable 3D cat model." />
+  </head>
+  <body>
+    <div id="editor-overlay" hidden></div>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Sillygon home"
+        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" /></svg
+        >Sillygon</a
+      ><label class="search"
+        ><i data-lucide="search"></i
+        ><input
+          id="search"
+          type="search"
+          placeholder="Search models"
+          aria-label="Search models"
+          maxlength="200" /></label
+      ><button
+        id="open-setup"
+        class="icon"
+        aria-label="Connect to ChatGPT or an agent"
+        title="Connect"
+      >
+        <i data-lucide="plug-zap"></i></button
+      ><button id="open-editor" class="icon" aria-label="Open code editor" title="Code editor">
+        <i data-lucide="square-pen"></i>
+      </button>
+    </header>
+    <main>
+      <div class="filters">
+        <div class="tag-filter">
+          <div id="tags" class="tags" aria-label="Filter by type"></div>
+          <select id="tag-select" aria-label="Filter by tag"></select>
+        </div>
+        <label class="sort"
+          ><span class="sr-only">Sort models</span
+          ><select id="sort">
+            <option value="newest">Newest</option>
+            <option value="title">Name A–Z</option>
+          </select></label
+        >
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="list-status" role="status" aria-live="polite"></div>
+      <button id="more" class="more" hidden>Load more</button>
+      <div id="sentinel"></div>
+    </main>
+    <footer class="site-footer">
+      <a href="/about/">About</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a
+      ><a href="/terms/">Terms</a><a href="/releases/">Releases</a>
+    </footer>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="detail-header">
+        <h1 id="detail-title"></h1>
+        <button id="close" class="icon" aria-label="Close" title="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="detail-layout">
+        <div id="detail-stage" class="detail-stage"></div>
+        <aside>
+          <p id="description"></p>
+          <div id="colors"></div>
+          <a
+            id="model-license"
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener"
+            hidden
+            >CC BY 4.0</a
+          >
+          <div class="tools">
+            <button
+              id="run"
+              class="icon"
+              hidden
+              title="Run code (Ctrl/⌘ + Enter)"
+              aria-label="Run code"
+            >
+              <i data-lucide="play"></i></button
+            ><button id="edit-source" class="icon" title="Edit code" aria-label="Edit code">
+              <i data-lucide="square-pen"></i></button
+            ><button id="share-model" class="icon" title="Share model" aria-label="Share model">
+              <i data-lucide="share-2"></i></button
+            ><button id="reset" class="icon" title="Reset view" aria-label="Reset view">
+              <i data-lucide="scan"></i></button
+            ><button
+              id="rotate"
+              class="icon"
+              title="Toggle rotation"
+              aria-label="Toggle rotation"
+              aria-pressed="true"
+            >
+              <i data-lucide="rotate-3d"></i>
+            </button>
+          </div>
+          <div class="download-group" role="group" aria-label="Download model">
+            <button data-format="glb"><i data-lucide="download"></i>GLB</button
+            ><button data-format="stl"><i data-lucide="download"></i>STL</button
+            ><button data-format="obj"><i data-lucide="download"></i>OBJ</button>
+          </div>
+          <div id="status" role="status" aria-live="polite"></div>
+          <section id="code-editor" hidden>
+            <label for="editor-source" class="sr-only">Forma code</label
+            ><textarea
+              maxlength="12000"
+              id="editor-source"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              aria-label="Forma code"
+              wrap="off"
+            ></textarea>
+          </section>
+          <details id="publish-panel" hidden>
+            <summary>Publish</summary>
+            <form id="publish-form">
+              <label
+                >Title<input
+                  id="publish-title"
+                  required
+                  maxlength="100"
+                  autocomplete="off" /></label
+              ><label
+                >Description<textarea
+                  id="publish-description"
+                  maxlength="500"
+                  rows="2"
+                ></textarea></label
+              ><label
+                >Tags<input
+                  id="publish-tags"
+                  placeholder="box, container"
+                  autocomplete="off" /></label
+              ><label
+                >Colors (JSON)<textarea
+                  id="publish-colors"
+                  rows="3"
+                  spellcheck="false"
+                  aria-label="Color slot definitions"
+                >
+{}</textarea>
+              </label>
+              <p class="publish-notice">
+                By publishing, you confirm you have the rights to share this model under
+                <a
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                  target="_blank"
+                  rel="noopener"
+                  >CC BY 4.0</a
+                >
+                and accept the <a href="/terms/" target="_blank" rel="noopener">Terms</a> and
+                <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.
+              </p>
+              <div id="captcha"></div>
+              <button id="publish-submit" type="submit" disabled>Publish</button
+              ><span id="publish-status" role="status" aria-live="polite"></span>
+            </form>
+          </details>
+          <details id="source-details">
+            <summary>Source</summary>
+            <pre id="source"></pre>
+          </details>
+        </aside>
+      </div>
+    </dialog>
+    <dialog id="setup" aria-labelledby="setup-title">
+      <div class="detail-header">
+        <h1 id="setup-title">Connect</h1>
+        <button id="close-setup" class="icon" aria-label="Close" title="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="setup-content">
+        <h2>ChatGPT</h2>
+        <p>
+          On ChatGPT web, open Plugins, click + → Add custom MCP server, name it
+          <strong>sillygon</strong>, paste the Server URL below, select
+          <strong>No authentication</strong>, and click <strong>Create as a plugin</strong>.
+        </p>
+        <div class="copy-row">
+          <input
+            id="mcp-url"
+            readonly
+            aria-label="MCP Server URL"
+            value="https://sillygon.abbie.workers.dev/mcp"
+          /><button
+            class="icon"
+            data-copy="mcp-url"
+            aria-label="Copy MCP Server URL"
+            title="Copy MCP Server URL"
+          >
+            <i data-lucide="copy"></i>
+          </button>
+        </div>
+        <p>
+          Use <strong>@sillygon</strong> in any chat. It can report render errors and request fixes
+          automatically, and visually inspect output when asked.
+        </p>
+        <h2>Other agents</h2>
+        <p>Give your agent this guide to create models and links you can open and publish.</p>
+        <div class="copy-row">
+          <input
+            id="agent-url"
+            readonly
+            aria-label="Agent guide URL"
+            value="https://sillygon.web.app/llms.txt"
+          /><button
+            class="icon"
+            data-copy="agent-url"
+            aria-label="Copy agent guide URL"
+            title="Copy agent guide URL"
+          >
+            <i data-lucide="copy"></i>
+          </button>
+        </div>
+        <span id="copy-status" role="status" aria-live="polite"></span>
+      </div>
+    </dialog>
+    <div id="canvas-home" hidden>
+      <canvas
+        id="viewport"
+        tabindex="0"
+        aria-label="3D model. Drag to orbit, scroll to zoom. Arrow keys rotate, plus and minus zoom, zero resets."
+      ></canvas>
+    </div>
+    <noscript>Enable JavaScript to browse models.</noscript>
+  </body>
+</html>

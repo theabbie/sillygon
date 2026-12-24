@@ -1,0 +1,20 @@
+{
+  "name": "sillygon",
+  "main": "api/worker.js",
+  "compatibility_date": "2026-12-11",
+  "account_id": "e740966782f2431c7fa74738e754d871",
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "MODELS",
+      "id": "e7154683769e43baba8504e4a1a11749",
+    },
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.html"],
+      "fallthrough": true,
+    },
+  ],
+}

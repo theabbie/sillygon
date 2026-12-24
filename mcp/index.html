@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Create, refine, inspect, and download 3D models with ChatGPT. Sillygon runs Forma WebAssembly directly in your browser, with GLB, STL, and OBJ export."
+    />
+    <title>Sillygon</title>
+    <meta name="application-name" content="Sillygon" />
+    <link rel="canonical" href="https://sillygon.web.app/mcp/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sillygon" />
+    <meta property="og:title" content="Sillygon" />
+    <meta
+      property="og:description"
+      content="Create, refine, inspect, and download 3D models with ChatGPT. Sillygon runs Forma WebAssembly directly in your browser, with GLB, STL, and OBJ export."
+    />
+    <meta property="og:url" content="https://sillygon.web.app/mcp/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Sillygon" />
+    <meta
+      name="twitter:description"
+      content="Create, refine, inspect, and download 3D models with ChatGPT. Sillygon runs Forma WebAssembly directly in your browser, with GLB, STL, and OBJ export."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Sillygon",
+        "url": "https://sillygon.web.app/mcp/",
+        "description": "Create, refine, inspect, and download 3D models with ChatGPT. Sillygon runs Forma WebAssembly directly in your browser, with GLB, STL, and OBJ export.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web browser",
+        "browserRequirements": "Requires JavaScript, WebAssembly, and WebGL2."
+      }
+    </script>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./vendor/filament/filament.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <strong id="model-label">Sillygon</strong><span id="subtitle">3D model viewer</span>
+        </div>
+        <nav aria-label="Model actions">
+          <button
+            id="publish"
+            class="icon-button"
+            disabled
+            title="Open in Sillygon to publish"
+            aria-label="Open in Sillygon to publish"
+          >
+            <i data-lucide="upload"></i>
+          </button>
+          <button
+            id="fix"
+            class="icon-button"
+            hidden
+            title="Ask ChatGPT to fix this error"
+            aria-label="Ask ChatGPT to fix this error"
+          >
+            <i data-lucide="wand-sparkles"></i>
+          </button>
+          <button
+            id="reset"
+            class="icon-button"
+            disabled
+            title="Reset view"
+            aria-label="Reset view"
+          >
+            <i data-lucide="scan"></i>
+          </button>
+          <button
+            id="rotate"
+            class="icon-button"
+            disabled
+            aria-pressed="true"
+            title="Toggle rotation"
+            aria-label="Toggle rotation"
+          >
+            <i data-lucide="rotate-3d"></i>
+          </button>
+          <div class="download-group" role="group" aria-label="Download model">
+            <button id="glb" disabled title="Download GLB" aria-label="Download GLB">
+              <i data-lucide="download"></i><span>GLB</span>
+            </button>
+            <button id="stl" disabled title="Download STL" aria-label="Download STL">
+              <i data-lucide="download"></i><span>STL</span>
+            </button>
+            <button id="obj" disabled title="Download OBJ" aria-label="Download OBJ">
+              <i data-lucide="download"></i><span>OBJ</span>
+            </button>
+          </div>
+        </nav>
+      </header>
+      <section class="viewport">
+        <canvas
+          id="viewport"
+          tabindex="0"
+          aria-label="3D model. Drag or use arrow keys to orbit. Scroll, pinch, or use plus and minus to zoom. Zero resets the view."
+        ></canvas
+        ><img id="preview" alt="Rendered model preview" hidden />
+        <div id="loading">Loading model…</div>
+        <span class="hint">Drag to orbit · Scroll to zoom</span>
+      </section>
+      <div class="statusbar">
+        <span id="status" role="status" aria-live="polite">Starting viewer…</span
+        ><span
+          ><b id="triangles">—</b> triangles · <b id="topology">—</b> · <b id="duration">—</b></span
+        >
+      </div>
+      <details>
+        <summary>Model details &amp; source</summary>
+        <div id="dimensions"></div>
+        <form id="model-edit">
+          <div class="edit-fields">
+            <label>Title<input id="edit-title" maxlength="100" required /></label
+            ><label
+              >Description<textarea
+                id="edit-description"
+                maxlength="500"
+                rows="2"
+              ></textarea></label
+            ><label>Tags<input id="edit-tags" placeholder="box, container" /></label>
+          </div>
+          <div id="edit-color-pickers"></div>
+          <label
+            >Color slots (JSON)<textarea
+              id="edit-colors"
+              rows="3"
+              spellcheck="false"
+            ></textarea></label
+          ><label
+            >Forma code<textarea
+              id="source"
+              rows="9"
+              maxlength="12000"
+              spellcheck="false"
+              autocapitalize="off"
+            ></textarea></label
+          ><button
+            id="apply-edits"
+            type="submit"
+            title="Apply changes (Ctrl/⌘ + Enter)"
+            aria-label="Apply changes"
+          >
+            <i data-lucide="play"></i>
+          </button>
+        </form>
+      </details>
+    </main>
+    <footer class="policy-links">
+      <a href="https://sillygon.web.app/support/" target="_blank" rel="noopener">Support</a
+      ><a href="https://sillygon.web.app/privacy/" target="_blank" rel="noopener">Privacy</a
+      ><a href="https://sillygon.web.app/terms/" target="_blank" rel="noopener">Terms</a>
+    </footer>
+    <noscript>JavaScript is required to display this model.</noscript>
+  </body>
+</html>

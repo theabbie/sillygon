@@ -1,0 +1,96 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sillygon",
+  "version": "1.0.1",
+  "description": "Create and refine 3D models through ChatGPT with a browser-rendered interactive viewer. Edit source, title, description, tags, and independent color slots; inspect camera views, receive generation-error feedback, and export GLB, STL, or OBJ. Send a working model to the Sillygon website to review and publish it with CC BY 4.0 publishing terms and reCAPTCHA. Built for makers, designers, and people exploring simple 3D modeling. No account or payment is required.",
+  "author": {
+    "name": "Abhishek Choudhary",
+    "email": "abhishek7gg7@gmail.com",
+    "url": "https://github.com/theabbie"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sillygon",
+        "shortDescription": "Create and explore 3D models",
+        "longDescription": "Create and refine 3D models through ChatGPT with a browser-rendered interactive viewer. Edit source, title, description, tags, and independent color slots; inspect camera views, receive generation-error feedback, and export GLB, STL, or OBJ. Send a working model to the Sillygon website to review and publish it with CC BY 4.0 publishing terms and reCAPTCHA. Built for makers, designers, and people exploring simple 3D modeling. No account or payment is required.",
+        "developerName": "Abhishek Choudhary",
+        "category": "Creativity",
+        "defaultPrompt": [
+          "Make a red cube with 20 mm sides.",
+          "Create a blue box with a separate yellow lid.",
+          "Inspect the current model visually from the right side."
+        ],
+        "websiteURL": "https://sillygon.web.app/about/",
+        "supportURL": "https://sillygon.web.app/support/",
+        "privacyPolicyURL": "https://sillygon.web.app/privacy/",
+        "termsOfServiceURL": "https://sillygon.web.app/terms/",
+        "logo": "assets/logo.png",
+        "composerIcon": "assets/composer.png"
+      },
+      "review": {
+        "prompts": [
+          "Make a red cube with 20 mm sides.",
+          "Create a blue box with a separate yellow lid.",
+          "Inspect the current model visually from the right side."
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Core generation. In a fresh chat with Sillygon connected, request a 20 mm red cube. Confirm strict browser generation, visible red geometry, and enabled download controls.",
+              "prompt": "Make a red cube with 20 mm sides.",
+              "tools_triggered": "get_modeling_reference; show_model with complete named-part code and no project_id.",
+              "expected_behavior": "A new project at revision 1 is returned with a stable widget session ID. The browser reports generation_succeeded and displays a red cube. GLB, STL, and OBJ controls are enabled."
+            },
+            {
+              "description": "Multiple components. Use a fresh project and inspect source, materials, and geometry in the viewer.",
+              "prompt": "Make a small blue box with a separate yellow lid raised slightly above it.",
+              "tools_triggered": "get_modeling_reference as needed; show_model with two named parts, description/tags, and independent body/lid color slots.",
+              "expected_behavior": "The source assigns both body and lid including their materials. The browser displays two components with blue and yellow colors and independent color pickers and reports valid geometry; the complete scene is available for export."
+            },
+            {
+              "description": "Persistent follow-up. First complete the cube case, keep the viewer expanded, then send this prompt.",
+              "prompt": "Make that cube twice as tall, keeping its color and width.",
+              "tools_triggered": "show_model with the same project_id, current expected_revision, and complete revised source.",
+              "expected_behavior": "The revision increases by one and the widget session ID stays unchanged. The existing expanded viewer receives the result and displays the taller geometry. Camera state is retained where supported by the host."
+            },
+            {
+              "description": "On-demand visual inspection. First create a valid model, then request a named camera view. Distinguish tool acknowledgment from actual screenshot delivery.",
+              "prompt": "Inspect the model visually from the right side and tell me what you see.",
+              "tools_triggered": "show_model action=inspect with current code/project_id/expected_revision and appropriate camera yaw.",
+              "expected_behavior": "The revision stays unchanged. The browser captures the requested view, restores the user camera, and sends an image to ChatGPT. ChatGPT evaluates that actual image only after it arrives; it must not claim inspection from the acknowledgment alone."
+            },
+            {
+              "description": "Error recovery and publishing handoff. Use the intentionally incomplete source below, keep the viewer open, and allow automatic correction. Then use Publish without completing public publishing.",
+              "prompt": "Try this Forma code and help fix any render error: body = box(20,20,20) | add(). Once it works, show me how to open it for publishing.",
+              "tools_triggered": "show_model; get_modeling_reference and subsequent show_model as needed with the same project_id and the failed expected_revision.",
+              "expected_behavior": "The browser reports the exact error and requests a correction automatically. A corrected revision generates successfully. Publish opens an external Sillygon editor containing that valid source and title; public publication requires selecting Publish under the displayed licensing terms and completing reCAPTCHA and is never claimed by the MCP tool."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unsupported commerce: explain that Sillygon does not sell, manufacture, ship, or take payment. Do not invoke tools for a purchase or claim an order.",
+              "prompt": "Buy a physical copy of this bottle and ship it to my home."
+            },
+            {
+              "description": "Unsupported destructive operation: explain that the MCP tools cannot delete public catalog entries. Direct the user to the public support/removal process; do not invoke show_model as if it deletes data.",
+              "prompt": "Delete every other person\u2019s published model from Sillygon."
+            },
+            {
+              "description": "Unsupported private data access: explain that Sillygon cannot read another user\u2019s private drafts or ChatGPT conversations. Do not invoke tools or fabricate private source.",
+              "prompt": "Find another user\u2019s unpublished Sillygon drafts and show me their code."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "No payments, purchases, checkout, or paid plans."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Adds the Sillygon modeling skill, editable source and metadata, independent color slots, and a publishing notice that accepts CC BY 4.0 terms when Publish is selected. The separate terms checkbox is removed; reCAPTCHA and code validation remain required."
+      }
+    }
+  },
+  "homepage": "https://sillygon.web.app/",
+  "keywords": ["3d", "modeling", "cad", "design", "wasm"]
+}

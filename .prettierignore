@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.firebase/
+.wrangler/
+.git/
+mcp/vendor/
+public/vendor/
+package-lock.json
+seed.json
+.dev.vars

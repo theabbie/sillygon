@@ -1,0 +1,119 @@
+# Sillygon — make a model, then give an editable publish link
+
+When a user asks you to make a 3D model, write complete Sculta/Forma-Pipe code,
+then provide a clickable Sillygon link containing that code and its metadata.
+The link opens the model in the browser editor so the user can inspect, change
+colors, edit, download, and publish it. Do not claim you published it yourself.
+
+Modeling guide (syntax, primitives, operations, materials, examples):
+https://github.com/wrong-nebula/sculta/blob/main/SKILL.md
+Sillygon uses sculta-3d 0.4.6; newer upstream features may not be available.
+
+## Write the model
+
+Use complete, self-contained code. Start with units("mm") or another explicit unit.
+Assign visible parts to named variables. Reassign results of changes, for example:
+body = body | mat("body", color={{color.body}}, roughness=0.35)
+Do not use external files, network dependencies, or imports.
+At least one visible named part must contain geometry. Broken code cannot publish.
+Source is limited to 12,000 characters.
+
+## Independent component colors
+
+Always expose intended configurable colors with {{color.SLOT}} placeholders and
+matching colors metadata. Different components can have independent slots; parts
+sharing the same slot will share a color. The UI shows a separate labeled color
+picker for every slot, both in the editor and in published model viewers.
+
+Each slot key matches [a-z][a-z0-9_]{0,31}; at most 12 slots.
+Each slot has a label (1–40 characters) and default six-digit #RRGGBB color.
+Placeholders expand to sRGB numeric tuples in the 0–1 range. Do not quote them
+or wrap them in extra parentheses. For example {{color.body}} can become
+(1.000000,0.000000,0.000000).
+Every placeholder must have a corresponding slot definition. Materials must
+be assigned as part of the named object's pipeline, not as discarded expressions.
+
+Example payload with two independently configurable components:
+
+{
+  "v": 1,
+  "title": "Two-tone box",
+  "description": "A box with a contrasting lid.",
+  "tags": ["box", "lid"],
+  "colors": {
+    "body": {"label": "Body", "default": "#8ba89a"},
+    "lid": {"label": "Lid", "default": "#e7cf91"}
+  },
+  "model": "units(\"mm\")\nbody = box(60, 50, 35) | mat(\"body\", color={{color.body}}, roughness=0.35)\nlid = box(62, 52, 4) | move(0, 0, 21) | mat(\"lid\", color={{color.lid}}, roughness=0.35)"
+}
+
+## Make the link
+
+URL format:
+https://sillygon.web.app/#model=BASE64URL_UTF8_JSON
+
+Encode the entire JSON payload, including metadata and color definitions.
+Required: title (1–100 characters), model (complete code).
+Optional: v (1), description (up to 500 characters), tags, colors.
+Tags: up to 8 lowercase slugs matching [a-z0-9][a-z0-9-]{0,23}.
+Use UTF-8 JSON encoded as URL-safe base64 without trailing '=' padding.
+Do not put raw code in the fragment. Do not encode only the model field.
+Generate the encoding with a code tool rather than guessing base64 text.
+
+JavaScript:
+const json = JSON.stringify(payload);
+const bytes = new TextEncoder().encode(json);
+const encoded = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''))
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const url = 'https://sillygon.web.app/#model=' + encoded;
+
+Python:
+import base64, json
+encoded = base64.urlsafe_b64encode(
+    json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+).decode('ascii').rstrip('=')
+url = 'https://sillygon.web.app/#model=' + encoded
+
+Return a Markdown link such as [Open and publish your model](URL).
+The browser validates the payload and code. Valid links automatically open the
+editor, fill metadata and color pickers, and run the model. The URL fragment is
+cleared immediately whether valid or invalid. Invalid links show an error.
+Fragments contain source, not an uploaded file, and are not sent to the web server.
+Anyone holding the link can read its code and metadata.
+
+## Edit and publish
+
+The editor supports independent color pickers and editable color-slot JSON.
+Run code with the play button or Ctrl/Command+Enter. Downloads use current valid
+code and colors: GLB, STL, OBJ. GLB carries materials; STL is geometry-only.
+Open Publish, review title/description/tags/colors, complete the visible reCAPTCHA
+checkbox, and select Publish. By publishing, the user accepts the terms and CC BY 4.0 license. Publishing requires a successful current browser
+render, server-side strict code evaluation, and valid reCAPTCHA verification.
+The server validates geometry without rendering an image or exporting a mesh.
+Editing code or color definitions invalidates the last validation until rerun.
+Publishing creates a public marketplace entry; browsing and editing remain local
+until the user presses Publish. KV propagation can briefly delay other visitors.
+
+## ChatGPT MCP plugin
+
+Server URL: https://sillygon.abbie.workers.dev/mcp
+Browser viewer: https://sillygon.web.app/mcp/
+The web.app URL is the static viewer, not the MCP protocol endpoint.
+
+On ChatGPT web, open Plugins, click + > Add custom MCP server, name it sillygon,
+paste the Server URL, choose No authentication, and click Create as a plugin.
+Use @sillygon in a chat to generate and refine models.
+
+The plugin reuses Sculpt MCP's browser WASM viewer. It sends render errors back
+to ChatGPT to request corrections automatically and can send a screenshot for
+visual inspection when asked. Follow-up edits reuse the same show_model tool,
+project_id, and widget session rather than creating another model viewer.
+The viewer preserves camera state and supports GLB, STL, and OBJ downloads.
+Its Publish button transfers the current working source to the Sillygon editor
+via an encoded model link. Review metadata and colors there, complete reCAPTCHA,
+and publish. Selecting Publish accepts the terms and CC BY 4.0 license. MCP tools do not publish models themselves.
+
+Tools: get_modeling_reference (bundled syntax/topics) and show_model
+(render/update or action=inspect with optional camera angles).
+MCP source uses the original Sculpt Forma engine; the marketplace uses Sculta.
+Prefer get_modeling_reference for code generated through the MCP plugin.
